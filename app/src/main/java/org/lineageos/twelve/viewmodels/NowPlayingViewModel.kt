@@ -256,12 +256,44 @@ open class NowPlayingViewModel(application: Application) : TwelveViewModel(appli
 
     @androidx.annotation.OptIn(UnstableApi::class)
     @OptIn(ExperimentalCoroutinesApi::class)
-    val displayFileType = mimeType
-        .mapLatest { mimeType ->
-            mimeType?.let {
-                MimeUtils.mimeTypeToDisplayName(it)
+    val displayFileType = combine(
+        mimeType,
+        currentTrackFormat,
+    ) { mimeType, currentTrackFormat ->
+        val fileType = mimeType?.let { MimeUtils.mimeTypeToDisplayName(it) }
+        val outputSource = currentTrackFormat?.toModel()
+
+        val sampleRateKhz = outputSource?.sampleRateHz?.let { if (it > 0) it / 1000f else null }
+        val bitDepth = outputSource?.encoding?.let { OutputConfigurationUtils.pcmEncodingBitDepths[it] }
+
+        buildString {
+            if (fileType != null) append(fileType)
+
+            val hasSampleRate = sampleRateKhz != null
+            val hasBitDepth = bitDepth != null
+
+            if (hasSampleRate || hasBitDepth) {
+                if (fileType != null) append(" • ")
+
+                if (hasSampleRate) {
+                    val sampleRateStr = if (sampleRateKhz!! % 1f == 0f) {
+                        sampleRateKhz.toInt().toString()
+                    } else {
+                        sampleRateKhz.toString()
+                    }
+                    append("$sampleRateStr kHz")
+                }
+
+                if (hasSampleRate && hasBitDepth) {
+                    append(" / ")
+                }
+
+                if (hasBitDepth) {
+                    append("$bitDepth-bit")
+                }
             }
-        }
+        }.takeIf { it.isNotEmpty() }
+    }
         .flowOn(Dispatchers.IO)
         .stateIn(
             viewModelScope,

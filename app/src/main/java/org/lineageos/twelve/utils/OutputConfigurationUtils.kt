@@ -59,7 +59,7 @@ object OutputConfigurationUtils {
         MimeTypes.AUDIO_IAMF to null, // container
     )
 
-    private val pcmEncodingBitDepths = mapOf(
+    val pcmEncodingBitDepths = mapOf(
         OutputConfiguration.Encoding.PCM_8_BIT to 8,
         OutputConfiguration.Encoding.PCM_16_BIT to 16,
         OutputConfiguration.Encoding.PCM_24_BIT to 24,
