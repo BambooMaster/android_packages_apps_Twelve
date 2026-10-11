@@ -513,6 +513,7 @@ class SubsonicDataSource(
                 albums = artistWithAlbumsID3.album.map { it.toMediaItem() },
                 appearsInAlbum = listOf(),
                 appearsInPlaylist = listOf(),
+                audios = listOf(),
             )
         }
     }
@@ -704,7 +705,7 @@ class SubsonicDataSource(
         audioUri: Uri,
         positionMs: Long,
     ): MediaRequestStatus<Unit> = providersManager.doWithInstanceOf(audioUri) {
-        subsonicClient.scrobble(ids = listOf(audioUri.lastPathSegment!!))
+        subsonicClient.scrobble(ids = listOf(audioUri.lastPathSegment!!), submission = false)
         Result.Success(Unit)
     }
 
